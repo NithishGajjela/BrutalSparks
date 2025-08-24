@@ -1,5 +1,6 @@
 import { useState, useEffect } from 'react';
 import Link from 'next/link';
+import { ethers } from 'ethers';
 import ChatBot from '../components/ChatBot';
 import DatasetCard from '../components/DatasetCard';
 import StatsCard from '../components/StatsCard';
@@ -23,8 +24,8 @@ export default function Home({ account, provider }) {
     try {
       setLoading(true);
       
-      // Load contract (you'll need to set the contract address after deployment)
-      const contractAddress = process.env.NEXT_PUBLIC_CONTRACT_ADDRESS || '0x5fbdb2315678afecb367f032d93f642f64180aa3';
+              // Load contract (you'll need to set the contract address after deployment)
+        const contractAddress = process.env.NEXT_PUBLIC_CONTRACT_ADDRESS || '0x5fbdb2315678afecb367f032d93f642f64180aa3';
       if (!contractAddress) {
         console.log('Contract address not set. Deploy the contract first.');
         setLoading(false);
@@ -32,13 +33,9 @@ export default function Home({ account, provider }) {
       }
 
       const { ethers } = await import('ethers');
-      const contractABI = [
-        // Add your contract ABI here after compilation
-        "function getAllActiveDatasets() view returns (tuple(uint256 id, address owner, string ipfsCID, string name, string description, string dataType, uint256 priceInAVAX, uint256 fileSize, bool isActive, uint256 purchaseCount, uint256 createdAt)[])",
-        "function getContractStats() view returns (uint256, uint256, uint256)"
-      ];
+      const { AIDataMarketplaceABI } = await import('../contracts/contractABI');
       
-      const contract = new ethers.Contract(contractAddress, contractABI, provider);
+      const contract = new ethers.Contract(contractAddress, AIDataMarketplaceABI, provider);
       
       // Load datasets and stats
       const [datasetsData, statsData] = await Promise.all([
